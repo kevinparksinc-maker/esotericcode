@@ -2,10 +2,31 @@ export type ComplexityLevel = "low" | "moderate" | "high";
 export type TarotOrientation = "upright" | "reversed";
 export type KpPlanet = "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn" | "Rahu" | "Ketu";
 export type RepositoryFileCategory = "source" | "test" | "config" | "documentation" | "manifest" | "migration" | "infrastructure" | "other";
+export type SemanticEvidence = {
+  kind: "symbol" | "guard" | "calculation" | "external-effect" | "flow" | "declared-intent";
+  file: string;
+  line: number;
+  subject: string;
+  detail: string;
+  confidence: "observed" | "inferred";
+};
+export type RepositorySemanticAnalysis = {
+  method: "bounded source-semantic pattern analysis";
+  coverage: { readableSourceFiles: number; analyzedSourceFiles: number; symbolCount: number; flowCount: number; evidenceCount: number; evidenceLimit: number };
+  declaredPurpose: { text: string; source: string | null };
+  dominantConcepts: Array<{ term: string; count: number }>;
+  symbols: Array<{ name: string; kind: string; file: string; line: number; exported: boolean }>;
+  flows: Array<{ kind: string; name: string; file: string; line: number; evidence: string }>;
+  relationships: Array<{ from: string; to: string; kind: "imports" | "calls"; line: number }>;
+  evidence: SemanticEvidence[];
+  summary: string;
+  limitations: string[];
+};
 export type RepositoryAuditFinding = { rule: string; severity: "warning" | "info"; file: string; line: number; evidence: string; recommendation: string; status?: "requires-verification" | "confirmed" | "corrected" | "verified"; relatedFiles?: string[] };
 export type CastingRecord = { algorithm: "code-seeded-sha256-v1"; sourceFingerprint: string; nonce: string; seed: string; tarotIndices: number[]; tarotReversed: boolean[]; ichingCoins: number[][]; primaryHexagram: number; relatingHexagram?: number };
 export type RepositoryArchitecture = {
   sourceFingerprint?: string;
+  semanticAnalysis?: RepositorySemanticAnalysis;
   auditFindings: RepositoryAuditFinding[];
   auditMethod: "offline heuristic code audit";
   auditTruncated?: boolean;
@@ -24,7 +45,7 @@ export type RepositoryArchitecture = {
   recency: { recentCommitCount: number; mostRecentCommitAt?: string; recentlyTouchedFiles: Array<{ path: string; lastCommitAt?: string }> };
   moduleSummaries: Array<{ module: string; summary: string; responsibilities: string[]; risks: string[] }>;
   unifiedSummary: string;
-  synthesisMethod: "local static evidence followed by one Gemini interpretation";
+  synthesisMethod: "local static evidence plus bounded semantic analysis followed by one Gemini interpretation";
 };
 export type IChingLineValue = 6 | 7 | 8 | 9;
 export type IChingLine = {
