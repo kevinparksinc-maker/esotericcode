@@ -5,6 +5,7 @@ import * as tar from "tar-stream";
 import * as unzipper from "unzipper";
 import type { RepositoryArchitecture, RepositoryFileCategory } from "@shared/esoteric";
 import { auditRepository } from "./local-code-audit";
+import { analyzeSourceSemantics } from "./semantic-code-analysis";
 
 type ArchiveEntry = { path: string; bytes: number; content?: string; category: RepositoryFileCategory };
 type AnalysisInput = { owner?: string; repo?: string; branch?: string; accessToken?: string; repositoryFiles: number; recentCommitCount: number; mostRecentCommitAt?: string };
@@ -235,9 +236,10 @@ async function buildArchitectureFromEntries(input: AnalysisInput, entries: Archi
   }
   const sourceFingerprint = digest.digest("hex");
   const moduleSummaries = inspectModules(entries);
+  const semanticAnalysis = analyzeSourceSemantics(entries);
   const auditFindings = auditRepository(entries);
   const auditTruncated = auditFindings.length >= 1000;
-  structured.coverage.contentBatches = 0; // No Gemini scanning calls.
+  structured.coverage.contentBatches = 0; // Source interpretation is performed locally; Gemini synthesizes the evidence ledger.
   structured.coverage.unprocessedTextFiles = entries.filter(entry => entry.category === "source" && entry.content === undefined).length;
   structured.coverage.failedBatches = 0;
   const unifiedSummary = [
@@ -246,10 +248,11 @@ async function buildArchitectureFromEntries(input: AnalysisInput, entries: Archi
     `${allImportEdges.length} internal import edges recorded, showing the first ${importEdges.length}; ${dependencies.length} manifest dependencies.`,
     `Entry points: ${entryPoints.join(", ") || "none detected"}.`,
     `Maintenance markers: ${maintenanceMarkers.todo} TODO, ${maintenanceMarkers.fixme} FIXME, ${maintenanceMarkers.deprecated} deprecated.`,
+    `Semantic source reading: ${semanticAnalysis.summary}`,
     `Offline code audit: ${auditFindings.length} review findings, with path and line evidence${auditTruncated ? "; result limit reached and further findings may exist" : ""}.`,
     `These are static observations, not proof that code works or has specific defects.`,
   ].join(" ");
-  return { ...structured, sourceFingerprint, moduleSummaries, auditFindings, auditCount: auditFindings.length, auditTruncated, auditMethod: "offline heuristic code audit", unifiedSummary, synthesisMethod: "local static evidence followed by one Gemini interpretation" };
+  return { ...structured, sourceFingerprint, moduleSummaries, semanticAnalysis, auditFindings, auditCount: auditFindings.length, auditTruncated, auditMethod: "offline heuristic code audit", unifiedSummary, synthesisMethod: "local static evidence plus bounded semantic analysis followed by one Gemini interpretation" };
 
 }
 
