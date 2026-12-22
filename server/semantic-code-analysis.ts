@@ -91,7 +91,7 @@ function extractSymbols(file: SemanticSourceFile, evidence: SemanticEvidence[]) 
       const bodySignals = [
         { kind: "guard" as const, regex: /\b(if|switch|try|catch|throw|assert|return\s+.*?\?\s*:)/ },
         { kind: "calculation" as const, regex: /(?:\+\+|--|\+=|-=|\*=|\/=|\*\*|\b(?:Math|Number|parseInt|parseFloat)\b|\b\w+\s*[+*/-]=?\s*\w+)/ },
-        { kind: "external-effect" as const, regex: /\\b(fetch|axios\\.|\\.query\\(|\\.mutate\\(|\\.insert\\(|\\.update\\(|\\.delete\\(|writeFile|sendMail|publish)\\b/ },
+        { kind: "external-effect" as const, regex: /\b(fetch|axios\.|\.query\(|\.mutate\(|\.insert\(|\.update\(|\.delete\(|writeFile|sendMail|publish)\b/ },
       ];
       for (const signal of bodySignals) {
         const hit = signal.regex.exec(body);
