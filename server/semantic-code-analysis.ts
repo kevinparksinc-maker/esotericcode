@@ -163,7 +163,7 @@ export function analyzeSourceSemantics(files: SemanticSourceFile[]): RepositoryS
       const calls = new Set<string>();
       for (const candidate of symbols) {
         if (candidate.name === symbol.name) continue;
-        if (new RegExp(`(?<![\\w$])${candidate.name.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}\\s*\\(`).test(start.slice(0, 5000))) calls.add(candidate.name);
+        if (new RegExp(`(?<![\\w$])${candidate.name}\\s*\\(`).test(start.slice(0, 5000))) calls.add(candidate.name);
       }
       for (const toSymbol of calls) {
         if (callEdges.length >= MAX_RELATIONSHIPS) break;
