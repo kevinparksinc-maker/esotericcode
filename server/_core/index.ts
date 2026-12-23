@@ -7,7 +7,7 @@ import { registerOAuthRoutes } from "./oauth";
 import { registerGitHubOAuthRoutes } from "../github-oauth";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
-import { verifyGeminiOnStartup } from "../gemini-synthesis";
+import { verifyGroqOnStartup } from "../groq-synthesis";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 
