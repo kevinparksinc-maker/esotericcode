@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 import * as tar from "tar-stream";
 import * as unzipper from "unzipper";
 import type { RepositoryArchitecture, RepositoryFileCategory } from "@shared/esoteric";
-import { auditRepository } from "./local-code-audit";
+import { auditRepository } from "./local-code-audit";\nimport { reviewRepositorySource } from "./ai-code-review";
 
 type ArchiveEntry = { path: string; bytes: number; content?: string; category: RepositoryFileCategory };
 type AnalysisInput = { owner?: string; repo?: string; branch?: string; accessToken?: string; repositoryFiles: number; recentCommitCount: number; mostRecentCommitAt?: string };
@@ -235,7 +235,7 @@ async function buildArchitectureFromEntries(input: AnalysisInput, entries: Archi
   }
   const sourceFingerprint = digest.digest("hex");
   const moduleSummaries = inspectModules(entries);
-  const auditFindings = auditRepository(entries);
+  const auditFindings = auditRepository(entries);\n  const aiCodeReview = await reviewRepositorySource(entries.filter(entry => entry.content !== undefined && ["source", "test", "config", "manifest", "migration", "infrastructure"].includes(entry.category) && !isSensitive(entry.path)).map(entry => ({ path: entry.path, content: entry.content! })));
   const auditTruncated = auditFindings.length >= 1000;
   structured.coverage.contentBatches = 0; // No Gemini scanning calls.
   structured.coverage.unprocessedTextFiles = entries.filter(entry => entry.category === "source" && entry.content === undefined).length;
@@ -249,7 +249,7 @@ async function buildArchitectureFromEntries(input: AnalysisInput, entries: Archi
     `Offline code audit: ${auditFindings.length} review findings, with path and line evidence${auditTruncated ? "; result limit reached and further findings may exist" : ""}.`,
     `These are static observations, not proof that code works or has specific defects.`,
   ].join(" ");
-  return { ...structured, sourceFingerprint, moduleSummaries, auditFindings, auditCount: auditFindings.length, auditTruncated, auditMethod: "offline heuristic code audit", unifiedSummary, synthesisMethod: "local static evidence followed by one Gemini interpretation" };
+  return { ...structured, sourceFingerprint, moduleSummaries, auditFindings, aiCodeReview, auditCount: auditFindings.length, auditTruncated, auditMethod: "offline heuristic code audit", unifiedSummary, synthesisMethod: "local static evidence, Gemini source-code review, and symbolic synthesis" };
 
 }
 
