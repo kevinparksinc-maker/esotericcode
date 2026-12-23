@@ -27,7 +27,8 @@ export async function synthesizeReadingWithGemini(
       auditMethod: metrics.architecture.auditMethod,
       auditFindings: metrics.architecture.auditFindings,
       auditTruncated: metrics.architecture.auditTruncated,
-      auditCount: metrics.architecture.auditCount
+      auditCount: metrics.architecture.auditCount,
+      aiCodeReview: metrics.architecture.aiCodeReview
     } : null,
     casting: metrics.castingRecord ? { algorithm: metrics.castingRecord.algorithm, sourceFingerprint: metrics.castingRecord.sourceFingerprint, tarotIndices: metrics.castingRecord.tarotIndices, tarotReversed: metrics.castingRecord.tarotReversed, ichingCoins: metrics.castingRecord.ichingCoins } : null,
     tarot: tarot.map(card => ({
