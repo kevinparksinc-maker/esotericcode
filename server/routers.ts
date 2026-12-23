@@ -6,7 +6,7 @@ import { I_CHING_HEXAGRAMS, TAROT_DECK } from "./divination-library";
 import { KP_PLANETS } from "./kp-astrology";
 import { createDivination, extractRepositoryMetrics, extractUploadedZipMetrics, parseGitHubRepositoryUrl } from "./esoteric";
 import { decryptGitHubToken } from "./github-crypto";
-import { enhanceDivinationNarrative } from "./gemini-synthesis";
+import { enhanceDivinationNarrative } from "./groq-synthesis";
 import { listConnectedGitHubRepositories } from "./github-api";
 import { ZIP_UPLOAD_LIMIT } from "./repository-analysis";
 import { getZipJob, startZipJob } from "./zip-jobs";
