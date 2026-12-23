@@ -18,11 +18,11 @@ function drain() {
     const job = jobs.get(next.id);
     if (!job) continue;
     active++;
-    job.state = "running"; job.updatedAt = Date.now(); job.message = "Inspecting repository files locally (no Gemini calls).";
+    job.state = "running"; job.updatedAt = Date.now(); job.message = "Reading uploaded source files and building the architecture map; AI code review follows when Gemini is configured.";
     void (async () => {
       try {
         const metrics = await extractUploadedZipMetrics(next.name, next.archive);
-        job.message = "Local scan complete. Gemini is interpreting the evidence for the final reading.";
+        job.message = "Source scan complete. Gemini is reviewing the actual code and preparing the integrated reading.";
         const divination = await enhanceDivinationNarrative(metrics, createDivination(metrics));
         job.result = { id: 0, createdAt: new Date(), isShared: false, shareSlug: "", metrics, tarot: divination.tarot, iching: divination.iching, narrative: divination.narrative };
         job.state = "completed"; job.message = "Reading complete.";
