@@ -1,14 +1,12 @@
 import type { RepositoryAiCodeReview, RepositoryAiCodeFinding } from "@shared/esoteric";
 
 type SourceDocument = { path: string; content: string };
-type AiProvider = "groq" | "gemini";
+type AiProvider = "groq";
 const BATCH_CHARS = 12000;
 const MAX_BATCHES = 1000;
 
 function selectedProvider(): AiProvider | undefined {
-  if (process.env.GROQ_API_KEY?.trim()) return "groq";
-  if (process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim()) return "gemini";
-  return undefined;
+  return process.env.GROQ_API_KEY?.trim() ? "groq" : undefined;
 }
 
 function buildBatches(files: SourceDocument[]): string[] {
@@ -78,26 +76,12 @@ async function reviewBatch(batch: string, provider: AiProvider, apiKey: string, 
           response_format: { type: "json_object" }
         })
       });
-    } else {
-      response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: REVIEW_INSTRUCTIONS }] },
-          contents: [{ role: "user", parts: [{ text: "Review the following source-code batch. File paths and original line ranges are provided.\n" + batch }] }],
-          generationConfig: { maxOutputTokens: 2500, temperature: 0.15, responseMimeType: "application/json" }
-        })
-      });
     }
     if (!response.ok) throw new Error(provider.toUpperCase() + " HTTP " + response.status + ": " + (await response.text()).slice(0, 200));
     let output = "";
     if (provider === "groq") {
       const json = await response.json() as { choices?: Array<{ message?: { content?: string | null } }> };
       output = json.choices?.[0]?.message?.content?.trim() || "";
-    } else {
-      const json = await response.json() as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
-      output = json.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim() || "";
     }
     if (!output) throw new Error(provider.toUpperCase() + " returned no source-review content.");
     return parseFindings(output);
@@ -108,10 +92,10 @@ async function reviewBatch(batch: string, provider: AiProvider, apiKey: string, 
 
 export async function reviewRepositorySource(files: SourceDocument[]): Promise<RepositoryAiCodeReview> {
   const provider = selectedProvider();
-  if (!provider) return { status: "not-configured", summary: "Local source scanning and deterministic audit completed. Configure GROQ_API_KEY or GEMINI_API_KEY on the server to enable deeper AI source-code review.", filesSubmitted: 0, batchesSubmitted: 0, batchesFailed: 0, findings: [], limitations: ["AI source review was not run because no supported AI provider key is configured."] };
-  const apiKey = provider === "groq" ? process.env.GROQ_API_KEY!.trim() : (process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY!.trim());
-  const model = provider === "groq" ? (process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b") : (process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite");
-  if (!/^[a-zA-Z0-9._/-]+$/.test(model)) return { status: "unavailable", summary: "AI source review was not run because the configured model identifier is invalid.", filesSubmitted: 0, batchesSubmitted: 0, batchesFailed: 0, findings: [], limitations: ["Correct " + (provider === "groq" ? "GROQ_MODEL" : "GEMINI_MODEL") + " before retrying."] };
+  if (!provider) return { status: "not-configured", summary: "Local source scanning and deterministic audit completed. Configure GROQ_API_KEY on the server to enable deeper AI source-code review.", filesSubmitted: 0, batchesSubmitted: 0, batchesFailed: 0, findings: [], limitations: ["AI source review was not run because GROQ_API_KEY is not configured."] };
+  const apiKey = process.env.GROQ_API_KEY!.trim();
+  const model = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
+  if (!/^[a-zA-Z0-9._/-]+$/.test(model)) return { status: "unavailable", summary: "AI source review was not run because the configured model identifier is invalid.", filesSubmitted: 0, batchesSubmitted: 0, batchesFailed: 0, findings: [], limitations: ["Correct " + "GROQ_MODEL" + " before retrying."] };
   const eligible = files.filter(file => file.content.trim().length > 0);
   const allBatches = buildBatches(eligible);
   const batches = allBatches.slice(0, MAX_BATCHES);
@@ -143,7 +127,7 @@ export async function reviewRepositorySource(files: SourceDocument[]): Promise<R
     .sort((a, b) => ["critical", "high", "medium", "low", "info"].indexOf(a.severity) - ["critical", "high", "medium", "low", "info"].indexOf(b.severity));
   const omitted = allBatches.length > batches.length;
   const status = failed || omitted ? (unique.length ? "partial" : "unavailable") : "complete";
-  const providerName = provider === "groq" ? "Groq" : "Gemini";
+  const providerName = "Groq";
   return {
     status,
     summary: status === "complete" ? providerName + " read " + eligible.length + " source/configuration/test files in " + batches.length + " bounded batches and returned " + unique.length + " actionable finding(s)." : providerName + " successfully reviewed " + (batches.length - failed) + " of " + allBatches.length + " source batches and returned " + unique.length + " finding(s); coverage is incomplete.",
