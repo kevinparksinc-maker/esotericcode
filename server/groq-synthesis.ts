@@ -60,8 +60,7 @@ export async function synthesizeReadingWithGroq(
   const timeout = setTimeout(() => controller.abort(), 45_000);
   try {
     let response: Response;
-    if (provider === "groq") {
-      response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: "Bearer " + apiKey },
         signal: controller.signal,
@@ -73,14 +72,11 @@ export async function synthesizeReadingWithGroq(
           ],
           max_completion_tokens: 3000
         })
-      });
-    }
+    });
     if (!response.ok) throw new Error(provider.toUpperCase() + " HTTP " + response.status + ": " + (await response.text()).slice(0, 300));
     let narrative = "";
-    if (provider === "groq") {
-      const parsed = await response.json() as { choices?: Array<{ message?: { content?: string | null } }> };
-      narrative = parsed.choices?.[0]?.message?.content?.trim() || "";
-    }
+    const parsed = await response.json() as { choices?: Array<{ message?: { content?: string | null } }> };
+    narrative = parsed.choices?.[0]?.message?.content?.trim() || "";
     if (!narrative) throw new Error(provider.toUpperCase() + " returned no readable narrative.");
     return narrative;
   } finally {
@@ -124,14 +120,12 @@ export async function verifyGroqOnStartup(): Promise<void> {
     const timeout = setTimeout(() => controller.abort(), 20000);
     let response: Response;
     try {
-      if (provider === "groq") {
-        response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: { "Content-Type": "application/json", authorization: "Bearer " + apiKey },
           body: JSON.stringify({ model, messages: [{ role: "user", content: "Reply with OK." }], max_completion_tokens: 30 }),
           signal: controller.signal
-        });
-      }
+      });
     } finally {
       clearTimeout(timeout);
     }
