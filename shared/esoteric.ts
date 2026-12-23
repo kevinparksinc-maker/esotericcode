@@ -6,7 +6,7 @@ export type RepositoryAuditFinding = { rule: string; severity: "warning" | "info
 export type CastingRecord = { algorithm: "code-seeded-sha256-v1"; sourceFingerprint: string; nonce: string; seed: string; tarotIndices: number[]; tarotReversed: boolean[]; ichingCoins: number[][]; primaryHexagram: number; relatingHexagram?: number };
 export type RepositoryAiCodeFinding = { severity: "critical" | "high" | "medium" | "low" | "info"; category: string; title: string; file: string; line: number; evidence: string; impact: string; recommendation: string; confidence: "high" | "medium" | "low"; relatedFiles?: string[] };\nexport type RepositoryAiCodeReview = { status: "complete" | "partial" | "unavailable" | "not-configured"; summary: string; filesSubmitted: number; batchesSubmitted: number; batchesFailed: number; findings: RepositoryAiCodeFinding[]; limitations: string[] };\nexport type RepositoryArchitecture = {
   sourceFingerprint?: string;
-  auditFindings: RepositoryAuditFinding[];\n  aiCodeReview: RepositoryAiCodeReview;
+  auditFindings: RepositoryAuditFinding[];\n  aiCodeReview?: RepositoryAiCodeReview;
   auditMethod: "offline heuristic code audit";
   auditTruncated?: boolean;
   auditCount?: number;
@@ -24,7 +24,7 @@ export type RepositoryAiCodeFinding = { severity: "critical" | "high" | "medium"
   recency: { recentCommitCount: number; mostRecentCommitAt?: string; recentlyTouchedFiles: Array<{ path: string; lastCommitAt?: string }> };
   moduleSummaries: Array<{ module: string; summary: string; responsibilities: string[]; risks: string[] }>;
   unifiedSummary: string;
-  synthesisMethod: "local static evidence followed by one Gemini interpretation";
+  synthesisMethod: "local static evidence followed by one Gemini interpretation" | "local static evidence, Gemini source-code review, and symbolic synthesis";
 };
 export type IChingLineValue = 6 | 7 | 8 | 9;
 export type IChingLine = {
