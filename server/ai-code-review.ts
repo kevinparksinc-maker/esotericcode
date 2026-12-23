@@ -61,8 +61,7 @@ async function reviewBatch(batch: string, provider: AiProvider, apiKey: string, 
   const timer = setTimeout(() => controller.abort(), 60000);
   try {
     let response: Response;
-    if (provider === "groq") {
-      response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: "Bearer " + apiKey },
         signal: controller.signal,
@@ -75,14 +74,11 @@ async function reviewBatch(batch: string, provider: AiProvider, apiKey: string, 
           max_completion_tokens: 2500,
           response_format: { type: "json_object" }
         })
-      });
-    }
+    });
     if (!response.ok) throw new Error(provider.toUpperCase() + " HTTP " + response.status + ": " + (await response.text()).slice(0, 200));
     let output = "";
-    if (provider === "groq") {
-      const json = await response.json() as { choices?: Array<{ message?: { content?: string | null } }> };
-      output = json.choices?.[0]?.message?.content?.trim() || "";
-    }
+    const json = await response.json() as { choices?: Array<{ message?: { content?: string | null } }> };
+    output = json.choices?.[0]?.message?.content?.trim() || "";
     if (!output) throw new Error(provider.toUpperCase() + " returned no source-review content.");
     return parseFindings(output);
   } finally {
