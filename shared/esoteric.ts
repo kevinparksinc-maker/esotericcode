@@ -4,9 +4,12 @@ export type KpPlanet = "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus"
 export type RepositoryFileCategory = "source" | "test" | "config" | "documentation" | "manifest" | "migration" | "infrastructure" | "other";
 export type RepositoryAuditFinding = { rule: string; severity: "warning" | "info"; file: string; line: number; evidence: string; recommendation: string; status?: "requires-verification" | "confirmed" | "corrected" | "verified"; relatedFiles?: string[] };
 export type CastingRecord = { algorithm: "code-seeded-sha256-v1"; sourceFingerprint: string; nonce: string; seed: string; tarotIndices: number[]; tarotReversed: boolean[]; ichingCoins: number[][]; primaryHexagram: number; relatingHexagram?: number };
-export type RepositoryAiCodeFinding = { severity: "critical" | "high" | "medium" | "low" | "info"; category: string; title: string; file: string; line: number; evidence: string; impact: string; recommendation: string; confidence: "high" | "medium" | "low"; relatedFiles?: string[] };\nexport type RepositoryAiCodeReview = { status: "complete" | "partial" | "unavailable" | "not-configured"; summary: string; filesSubmitted: number; batchesSubmitted: number; batchesFailed: number; findings: RepositoryAiCodeFinding[]; limitations: string[] };\nexport type RepositoryArchitecture = {
+export type RepositoryAiCodeFinding = { severity: "critical" | "high" | "medium" | "low" | "info"; category: string; title: string; file: string; line: number; evidence: string; impact: string; recommendation: string; confidence: "high" | "medium" | "low"; relatedFiles?: string[] };
+export type RepositoryAiCodeReview = { status: "complete" | "partial" | "unavailable" | "not-configured"; summary: string; filesSubmitted: number; batchesSubmitted: number; batchesFailed: number; findings: RepositoryAiCodeFinding[]; limitations: string[] };
+export type RepositoryArchitecture = {
   sourceFingerprint?: string;
-  auditFindings: RepositoryAuditFinding[];\n  aiCodeReview?: RepositoryAiCodeReview;
+  auditFindings: RepositoryAuditFinding[];
+  aiCodeReview?: RepositoryAiCodeReview;
   auditMethod: "offline heuristic code audit";
   auditTruncated?: boolean;
   auditCount?: number;
